@@ -20,7 +20,7 @@ and when the reply comes back Kitman puts the real values back in.
 
 Everything stays on your PC. Kitman can't connect to the internet.
 
-## How to use it
+## $\color{#F47B20}{\textsf{How to use it}}$
 
 Copy any text. A small Kitman button appears next to the mouse.
 
@@ -44,7 +44,7 @@ The mapping table shows every placeholder and the real value behind it:
 
 <p align="center"><img src="docs/images/mapping.png" width="860" alt="Mapping table"></p>
 
-## Hide your own words
+## $\color{#F47B20}{\textsf{Hide your own words}}$
 
 Select any word, right-click it and choose **Hide**. Pick **Always** to save it in
 your lists, or **Only this time**.
@@ -54,7 +54,7 @@ your lists, or **Only this time**.
 You can also add words in the **Settings** tab: your organisation's name, staff
 names, servers, usernames, ID numbers, projects. They get hidden every time.
 
-## What it hides
+## $\color{#F47B20}{\textsf{What it hides}}$
 
 - internal IPs and MAC addresses
 - server and device names
@@ -69,7 +69,7 @@ The same value always gets the same placeholder, so the text still makes sense.
 
 It also works on Word, Excel, PowerPoint, PDF and text files, and on screenshots (OCR).
 
-## Your data stays with you
+## $\color{#F47B20}{\textsf{Your data stays with you}}$
 
 - Kitman blocks all network access inside itself the moment it starts, so it
   can't send your text anywhere. `tests/test_offline.py` checks this.
@@ -81,14 +81,14 @@ It also works on Word, Excel, PowerPoint, PDF and text files, and on screenshots
 - Kitman replaces values, it doesn't encrypt them. Look over the safe text before
   you share it, and if something was missed, right-click it or add it to your lists.
 
-## Install
+## $\color{#F47B20}{\textsf{Install}}$
 
 Download `Kitman-Setup.msi` and run it. No admin rights needed.
 
 Windows may say "Windows protected your PC" the first time because the app isn't
 signed yet. Click **More info**, then **Run anyway**.
 
-## Troubleshooting
+## $\color{#F47B20}{\textsf{Troubleshooting}}$
 
 - **The button doesn't show up after copying.** It only appears when there's
   something to hide or restore. Check that the Kitman icon is next to the clock
@@ -99,7 +99,7 @@ signed yet. Click **More info**, then **Run anyway**.
   `kitman_debug.log` (steps only, never the text you copied). Open an issue and
   attach them.
 
-## For developers
+## $\color{#F47B20}{\textsf{For developers}}$
 
 ```
 git clone https://github.com/0xRa2d/Kitman.git
@@ -120,6 +120,6 @@ Tests: `python -m unittest discover tests`
 | `tests/` | masking, offline and language tests |
 | `docs/demo.txt` | made-up data to try it with |
 
-## License
+## $\color{#F47B20}{\textsf{License}}$
 
 MIT. Made by Raed Alghamdi.
