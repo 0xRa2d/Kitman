@@ -244,6 +244,9 @@ def _put(fmt, data):
     return True
 
 
+BUSY_MIN_CHARS = 20_000    # shorter text is checked in a blink, no need for the "working" pill
+
+
 def _clip_get():
     # the app that just copied often still holds the clipboard open, so try a few times
     for _ in range(12):
@@ -309,6 +312,7 @@ def convert(text, masker, ai_pass=None):
 # ---- UI text (follows the Windows display language, "ui_lang" in the config overrides) ----
 _TEXT = {
     "en": {"btn_mask": "🔒  Mask with Kitman", "btn_unmask": "🔓  Restore with Kitman",
+           "busy": "Kitman is checking the text", "opening": "Opening",
            "head_mask": "🔒 Masked", "head_unmask": "🔓 Original",
            "copy": "Copy", "paste": "Paste", "open_in": "Open in Kitman  ↗", "close": "Close", "copy_close": "Copy & close",
            "copied": "✓ Copied - paste it with Ctrl+V", "pasted": "Pasted",
@@ -323,6 +327,7 @@ _TEXT = {
            "hello_setup": "Tip: add your organisation's names and domains in Kitman > Settings, "
                           "so they get hidden too."},
     "ar": {"btn_mask": "🔒  تحويل كتمان", "btn_unmask": "🔓  إرجاع كتمان",
+           "busy": "كتمان يفحص النص", "opening": "جاري الفتح",
            "head_mask": "🔒 مخفي", "head_unmask": "🔓 أصلي",
            "copy": "نسخ", "paste": "لصق", "open_in": "افتح في كتمان  ↗", "close": "إغلاق", "copy_close": "نسخ وإغلاق",
            "copied": "✓ نُسخ - الصقه بـ Ctrl+V", "pasted": "تم اللصق",
@@ -824,6 +829,10 @@ class ClipApp:
                 if not text or not text.strip():
                     continue
                 self._reload_settings_if_changed()
+                busy = len(text) >= BUSY_MIN_CHARS
+                if busy:                                          # long text: show a "working" pill right away
+                    with self._lock:
+                        self._pending.append(("busy", None, _cursor_pos(), None))
                 with self.shared.locked():
                     self.shared.pull()                            # what the main app masked meanwhile
                     converted, direction = convert(text, self.masker, ai_pass=self._ai_pass)
@@ -832,6 +841,9 @@ class ClipApp:
                 dbg(f"  direction={direction}, changed={converted != text}"
                     + (f"  shared-map error: {self.shared.error}" if self.shared.error else ""))
                 if converted == text or direction == "none":
+                    if busy:
+                        with self._lock:
+                            self._pending.append(("clear", None, None, None))
                     continue
                 pos = _cursor_pos()
                 dbg(f"  queue button at cursor {pos}")
@@ -839,6 +851,8 @@ class ClipApp:
                     self._pending.append((converted, direction, pos, text))
             except Exception:
                 log_error("clipboard monitor")
+                with self._lock:
+                    self._pending.append(("clear", None, None, None))
 
     def _poll(self):
         with self._lock:
@@ -848,12 +862,66 @@ class ClipApp:
             self._do_command(cmd)
         for converted, direction, pos, original in items:
             try:
-                self._show_float(converted, direction, pos, original)
+                if converted == "busy":
+                    self._show_busy(pos)
+                elif converted == "clear":
+                    self._drop_float()
+                else:
+                    self._show_float(converted, direction, pos, original)
             except Exception:
                 log_error("floating button")
         self.root.after(100, self._poll)
 
     # ---- small floating button near the cursor -----------------------------
+    def _drop_float(self):
+        if self._float is not None:
+            try:
+                self._float.destroy()
+            except Exception:
+                pass
+            self._float = None
+
+    def _place_near(self, win, x, y):
+        # keep it fully on-screen even when the cursor is at a screen edge
+        win.update_idletasks()
+        m = 6
+        sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
+        w, h = win.winfo_reqwidth(), win.winfo_reqheight()
+        px, py = x + 14, y + 14
+        if px + w > sw - m:                 # would overflow right -> flip to the left of the cursor
+            px = x - w - 14
+        if py + h > sh - m:                 # would overflow bottom -> flip above the cursor
+            py = y - h - 14
+        px = max(m, min(px, sw - w - m))
+        py = max(m, min(py, sh - h - m))
+        win.geometry("+%d+%d" % (px, py))
+        return px, py, w, h
+
+    def _show_busy(self, pos):
+        """Long text takes a moment to check: show where the button will appear, so it doesn't look stuck."""
+        import tkinter as tk
+        self._drop_float()
+        win = tk.Toplevel(self.root)
+        self._float = win
+        win.withdraw()
+        win.overrideredirect(True)
+        win.attributes("-alpha", 0.95)
+        lbl = tk.Label(win, text="", bg="#2b2b2b", fg="#ffa000", font=("Segoe UI", 10, "bold"), padx=12, pady=5,
+                       width=len(self.t("busy")) + 6, anchor="w")      # fixed width so the dots don't make it jump
+        lbl.pack()
+        base = self.t("busy")
+        frames = ["◐", "◓", "◑", "◒"]
+
+        def spin(i=0):
+            if not win.winfo_exists():
+                return
+            lbl.configure(text=f"{frames[i % 4]}  {base}{'.' * (i % 4)}")
+            win.after(150, spin, i + 1)
+        spin()
+        self._place_near(win, *pos)
+        _overlay(win)
+        win.after(90_000, lambda: (win.winfo_exists() and self._float is win and self._drop_float()))
+
     def _show_float(self, converted, direction, pos, original=None):
         import tkinter as tk
         if self._float is not None:
@@ -871,6 +939,13 @@ class ClipApp:
         label = self.t("btn_mask" if direction == "mask" else "btn_unmask")
 
         def go():
+            # big texts take a moment to colour in the window: say so on the button first
+            try:
+                b.configure(text="⏳  " + self.t("opening") + "...", state="disabled", cursor="watch",
+                            disabledforeground="black")
+                win.update()
+            except Exception:
+                pass
             try:
                 win.destroy()
             except Exception:
@@ -888,19 +963,8 @@ class ClipApp:
         b.pack()
         b.bind("<Enter>", lambda e: over.__setitem__("v", True))
         b.bind("<Leave>", lambda e: over.__setitem__("v", False))
-        # keep the button fully on-screen even when the cursor is at a screen edge
-        win.update_idletasks()
-        m = 6
+        px, py, w, h = self._place_near(win, x, y)
         sw, sh = win.winfo_screenwidth(), win.winfo_screenheight()
-        w, h = win.winfo_reqwidth(), win.winfo_reqheight()
-        px, py = x + 14, y + 14
-        if px + w > sw - m:                 # would overflow right -> flip to the left of the cursor
-            px = x - w - 14
-        if py + h > sh - m:                 # would overflow bottom -> flip above the cursor
-            py = y - h - 14
-        px = max(m, min(px, sw - w - m))    # final clamp inside the screen
-        py = max(m, min(py, sh - h - m))
-        win.geometry("+%d+%d" % (px, py))
         hwnd = _overlay(win)
         dbg(f"  button shown at {px},{py} size {w}x{h} screen {sw}x{sh} hwnd={hwnd}")
 
