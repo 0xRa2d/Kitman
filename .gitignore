@@ -1,0 +1,29 @@
+# your own settings and lists - these describe YOUR environment, keep them local
+kitman_config.json
+*_lists.xlsx
+*.spmap
+
+# python / build
+__pycache__/
+*.pyc
+venv/
+venv_*/
+build/
+dist/
+release/
+out/
+*.spec
+
+# OCR runtime copied next to the app
+Tesseract-OCR/
+
+# test inputs - never commit real logs
+samples/private/
+*.log
+kitman_shortcut.log
+kitman_debug.log
+
+.vscode/
+.idea/
+Thumbs.db
+debug.flag

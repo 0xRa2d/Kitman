@@ -1,0 +1,9 @@
+2026-03-04 09:12:44 fw01 %ASA-6-302013: Built outbound TCP connection for outside:198.51.100.25/443 to inside:10.20.30.15/51544
+2026-03-04 09:12:51 sshd[4120]: Failed login for j.doe from 10.20.30.15 port 51544
+2026-03-04 09:13:02 dns: query portal.acme.example from 10.20.30.15
+2026-03-04 09:13:10 edr: suspicious process on host SRV-DB-02 user ACME\k.ahmed mac 00:1a:2b:3c:4d:5e
+2026-03-04 09:13:30 vpn: password=Winter2026! token=ghp_8f3k2LmQ9xR7tY1vB4nC6zW0aS5dE2hJ
+2026-03-04 09:14:00 ticket INC-20419 from the Springfield office, reviewed by Mike Brown
+
+بلاغ أمني: رصد المحلل الأمني فهد العتيبي محاولة دخول من الجهاز SRV-DB-02
+رقم الهوية: 1012345678 - جوال 0551234567 - IBAN SA0380000000608010167519

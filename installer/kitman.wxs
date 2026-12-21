@@ -1,0 +1,69 @@
+<!-- Kitman installer (WiX 5). Built by the GitHub workflow:
+       wix build -arch x64 -d Version=1.0.0 -d AppDir=<path to dist\Kitman> ...
+     An MSI is installed by Windows itself (msiexec), so nothing has to be unpacked
+     and run from the Temp folder - that's what antivirus tools kept blocking. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs"
+     xmlns:ui="http://wixtoolset.org/schemas/v4/wxs/ui">
+
+  <!-- per user: no admin prompt, installs to %LOCALAPPDATA%\Programs\Kitman -->
+  <Package Name="Kitman" Manufacturer="Raed Alghamdi" Version="$(Version)" Language="1033"
+           UpgradeCode="6C2E7A4B-3F1D-4E8A-9B5C-4B49544D414E" Scope="perUser" Compressed="yes">
+
+    <MajorUpgrade DowngradeErrorMessage="A newer version of Kitman is already installed." />
+    <MediaTemplate EmbedCab="yes" CompressionLevel="high" />
+
+    <Icon Id="kitman.ico" SourceFile="$(Assets)\kitman.ico" />
+    <Property Id="ARPPRODUCTICON" Value="kitman.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/0xRa2d/Kitman" />
+    <Property Id="ARPHELPLINK" Value="https://github.com/0xRa2d/Kitman/issues" />
+
+    <StandardDirectory Id="LocalAppDataFolder">
+      <Directory Id="ProgramsDir" Name="Programs">
+        <Directory Id="INSTALLFOLDER" Name="Kitman" />
+      </Directory>
+    </StandardDirectory>
+
+    <ComponentGroup Id="AppFiles" Directory="INSTALLFOLDER">
+      <Files Include="$(AppDir)\**" />
+    </ComponentGroup>
+
+    <StandardDirectory Id="ProgramMenuFolder">
+      <Component Id="StartMenuShortcut" Guid="3B1F6E52-7C4D-4F0A-8E21-5A9D2C6B7E10">
+        <Shortcut Id="KitmanShortcut" Name="Kitman" Description="Hide sensitive data before you share it"
+                  Target="[INSTALLFOLDER]Kitman.exe" WorkingDirectory="INSTALLFOLDER" Icon="kitman.ico" />
+        <RegistryValue Root="HKCU" Key="Software\Kitman" Name="installed" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </StandardDirectory>
+
+    <Feature Id="Main" Title="Kitman">
+      <ComponentGroupRef Id="AppFiles" />
+      <ComponentRef Id="StartMenuShortcut" />
+    </Feature>
+
+    <!-- on a real uninstall (not an upgrade): remove the settings, logs, the saved
+         mapping and "Start with Windows", so nothing sensitive is left behind -->
+    <SetProperty Id="CleanUp" Sequence="execute" Before="CleanUp"
+                 Value="&quot;[SystemFolder]cmd.exe&quot; /c rmdir /s /q &quot;[LocalAppDataFolder]Kitman&quot; &amp; del /q &quot;[INSTALLFOLDER]kitman_config.json&quot; &quot;[INSTALLFOLDER]*.log&quot; &quot;[INSTALLFOLDER]debug.flag&quot; &amp; reg delete HKCU\Software\Microsoft\Windows\CurrentVersion\Run /v Kitman /f" />
+    <CustomAction Id="CleanUp" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixQuietExec"
+                  Execute="deferred" Impersonate="yes" Return="ignore" />
+
+    <!-- "Launch Kitman" tick box on the last page -->
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="Launch Kitman" />
+    <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
+    <!-- WixShellExec expands [INSTALLFOLDER] itself when it runs -->
+    <Property Id="WixShellExecTarget" Value="[INSTALLFOLDER]Kitman.exe" SuppressModularization="yes" />
+    <CustomAction Id="LaunchKitman" BinaryRef="Wix4UtilCA_$(sys.BUILDARCHSHORT)" DllEntry="WixShellExec"
+                  Impersonate="yes" Return="ignore" />
+
+    <InstallExecuteSequence>
+      <Custom Action="CleanUp" Before="RemoveFiles" Condition="REMOVE=&quot;ALL&quot; AND NOT UPGRADINGPRODUCTCODE" />
+    </InstallExecuteSequence>
+
+    <WixVariable Id="WixUILicenseRtf" Value="$(Assets)\..\installer\License.rtf" />
+    <UI>
+      <ui:WixUI Id="WixUI_Minimal" />
+      <Publish Dialog="ExitDialog" Control="Finish" Event="DoAction" Value="LaunchKitman"
+               Condition="WIXUI_EXITDIALOGOPTIONALCHECKBOX = 1 AND NOT Installed" />
+    </UI>
+  </Package>
+</Wix>

@@ -1,0 +1,23 @@
+# Kitman runs on the standard library alone.
+# Everything below is optional - install what you need.
+
+# open / export office files and PDFs
+python-docx
+openpyxl
+python-pptx
+pymupdf
+
+# watches for any network connection (extra safety)
+psutil
+
+# encrypted mapping export
+cryptography
+
+# OCR (also needs Tesseract installed)
+pillow
+pytesseract
+
+# optional local AI name check (needs a model in models/ner)
+onnxruntime
+tokenizers
+numpy

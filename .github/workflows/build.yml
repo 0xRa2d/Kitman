@@ -1,0 +1,131 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*", "[0-9]*"]
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to release, e.g. 1.0.1 (leave empty to only run the tests)"
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Tests (masking, offline guard, language)
+        run: python -m unittest discover tests -v
+
+  build:
+    # builds and test-installs Kitman-Setup.msi on every push so problems show up early; it's only published as a
+    # release for a pushed tag like 1.0.1, or "Run workflow" on the Actions page with a version
+    needs: test
+    runs-on: windows-latest
+    env:
+      TAG: ${{ inputs.version || (startsWith(github.ref, 'refs/tags/') && github.ref_name) || 'dev' }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Install build tools
+        run: python -m pip install --upgrade cryptography pillow pytesseract python-docx openpyxl python-pptx pymupdf psutil
+
+      # The ready-made PyInstaller launcher is shared by a lot of malware, so antivirus
+      # tools often flag anything built with it. Compiling our own copy from source
+      # (Visual Studio is on the runner) gives Kitman a launcher of its own.
+      - name: Install PyInstaller with a freshly compiled launcher
+        shell: pwsh
+        run: |
+          $env:PYINSTALLER_COMPILE_BOOTLOADER = "1"
+          python -m pip install --no-binary pyinstaller --no-cache-dir pyinstaller
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller build from source failed" }
+          python -c "import PyInstaller, pathlib, hashlib; p = pathlib.Path(PyInstaller.__file__).parent / 'bootloader' / 'Windows-64bit-intel' / 'runw.exe'; print(PyInstaller.__version__, p, hashlib.sha256(p.read_bytes()).hexdigest())"
+
+      - name: File details for Kitman.exe
+        run: python .github/scripts/version_info.py "${{ env.TAG }}"
+
+      - name: Build Kitman (folder build, starts faster than a single exe)
+        run: >
+          python -m PyInstaller --noconfirm --onedir --noconsole --name Kitman
+          --icon "${{ github.workspace }}\assets\kitman.ico"
+          --collect-data docx --collect-data pptx
+          --hidden-import kitman_shortcut --hidden-import kitman_lang --hidden-import kitman_bidi
+          --add-data "${{ github.workspace }}\assets;assets"
+          --version-file "${{ github.workspace }}\build\version_info.txt"
+          --distpath dist --workpath build --specpath build Kitman.py
+
+      - name: Add Tesseract OCR (English + Arabic)
+        shell: pwsh
+        run: .github/scripts/bundle_tesseract.ps1
+
+      - name: Check OCR works with the bundled copy
+        run: python .github/scripts/ocr_check.py
+
+      - name: Build the installer (MSI)
+        shell: pwsh
+        run: |
+          Copy-Item LICENSE, README.md dist\Kitman\
+          dotnet tool install --global wix --version 5.0.2
+          wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
+          $ver = "$env:TAG".TrimStart("v"); if ($ver -eq "dev") { $ver = "0.0.1" }
+          New-Item -ItemType Directory out -Force | Out-Null
+          wix build installer\kitman.wxs -arch x64 `
+            -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
+            -d "Version=$ver" -d "AppDir=$((Resolve-Path dist\Kitman).Path)" -d "Assets=$((Resolve-Path assets).Path)" `
+            -o out\Kitman-Setup.msi
+          if ($LASTEXITCODE -ne 0) { throw "installer build failed" }
+
+      - name: Install, test and uninstall
+        shell: pwsh
+        run: .github/scripts/install_check.ps1
+
+      - name: Package
+        shell: pwsh
+        run: |
+          # same file name in every release, so releases/latest/download/Kitman-Setup.msi
+          # always points at the newest version
+          Move-Item out\Kitman-Setup.msi .
+          $f = Get-Item Kitman-Setup.msi
+          "{0}  {1:N0} MB  sha256 {2}" -f $f.Name, ($f.Length / 1MB), (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kitman-windows
+          path: Kitman-Setup.msi
+          retention-days: 7
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/') || inputs.version != ''
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ inputs.version || github.ref_name }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v7
+        with:
+          name: kitman-windows
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # draft first, files attached, then published: with immutable releases
+          # nothing can be added once a release is public
+          git archive --format=zip --prefix=Kitman/ -o Kitman-source.zip "${{ github.sha }}"
+          gh release create "$TAG" Kitman-Setup.msi Kitman-source.zip --draft --target "${{ github.sha }}" \
+            --title "Kitman $TAG" --notes-file .github/release_notes.md
+          gh release edit "$TAG" --draft=false
