@@ -51,8 +51,12 @@ your lists, or **Only this time**.
 
 <p align="center"><img src="docs/images/hide-menu.png" width="860" alt="Right-click a word to hide it"></p>
 
-You can also add words in the **Settings** tab: your organisation's name, staff
-names, servers, usernames, ID numbers, projects. They get hidden every time.
+Or add them in the **Settings** tab. Any word you put there is hidden every time:
+keywords, project names, your organisation's name and branches, staff names,
+servers, usernames, ID and phone numbers. Got a long list? **Import from file**
+takes a txt or csv and sorts the values into the right lists.
+
+<p align="center"><img src="docs/images/settings-lists.png" width="860" alt="Your own lists in Settings"></p>
 
 ## $\color{#F47B20}{\textsf{Screenshots and files}}$
 
