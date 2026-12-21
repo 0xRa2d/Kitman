@@ -110,6 +110,16 @@ python Kitman.py
 Python 3.10+. The packages in `requirements.txt` are optional (Office/PDF files, OCR).
 Tests: `python -m unittest discover tests`
 
+| file | what's in it |
+| --- | --- |
+| `Kitman.py` | the masking engine and the main window |
+| `kitman_shortcut.py` | the clipboard button and the tray icon |
+| `kitman_lang.py` | interface text, English and Arabic |
+| `kitman_bidi.py` | shows Arabic right to left in the text boxes |
+| `installer/` | builds `Kitman-Setup.msi` |
+| `tests/` | masking, offline and language tests |
+| `docs/demo.txt` | made-up data to try it with |
+
 ## License
 
 MIT. Made by Raed Alghamdi.
