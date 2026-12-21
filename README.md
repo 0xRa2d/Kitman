@@ -54,6 +54,14 @@ your lists, or **Only this time**.
 You can also add words in the **Settings** tab: your organisation's name, staff
 names, servers, usernames, ID numbers, projects. They get hidden every time.
 
+## $\color{#F47B20}{\textsf{Screenshots and files}}$
+
+- **Screenshot:** take one (Win + Shift + S), then click **Clipboard image -> Text**
+  in the main window. Kitman reads the text (Arabic and English) and hides what's
+  sensitive. Nothing is sent anywhere, the reading happens on your PC.
+- **Files:** click **Open file** to load Word, Excel, PowerPoint, PDF or text files,
+  and **Export masked file** to save a safe copy in the same format.
+
 ## $\color{#F47B20}{\textsf{What it hides}}$
 
 - internal IPs and MAC addresses
@@ -67,7 +75,6 @@ names, servers, usernames, ID numbers, projects. They get hidden every time.
 
 The same value always gets the same placeholder, so the text still makes sense.
 
-It also works on Word, Excel, PowerPoint, PDF and text files, and on screenshots (OCR).
 
 ## $\color{#F47B20}{\textsf{Your data stays with you}}$
 
