@@ -3152,7 +3152,7 @@ def run_gui(start_hidden=False, clip_mod=None):
             messagebox.showerror(_("OCR"), _("Install: pip install pillow pytesseract\nand install Tesseract OCR."))
             return
         except Exception as e:
-            messagebox.showerror(_("OCR"), _("OCR failed:\n{error}\n\nIs Tesseract installed? (Settings -> Tesseract path)")
+            messagebox.showerror(_("OCR"), _("OCR failed:\n{error}\n\nIs Tesseract installed?")
                                  .format(error=e))
             return
         cur = get(in1)
@@ -3533,8 +3533,8 @@ def run_gui(start_hidden=False, clip_mod=None):
     nb.add(t4, text=_("  4  Settings  "))
     bar4 = ttk.Frame(t4)
     bar4.pack(fill="x", padx=6, pady=(0, 4))
-    tip4 = ttk.Label(bar4, text=_("Lists are saved automatically.  Import a txt / csv file to add many values at once "
-                                  "(IPs, domains, names and words are sorted automatically)."),
+    tip4 = ttk.Label(bar4, text=_("Type a value and press Enter to add it  •  double-click to edit  •  Del to remove  •  "
+                                  "saved automatically"),
                      style="Muted.TLabel")
     ttk.Button(bar4, text=_("📤  Export lists"), command=lambda: export_lists()).pack(side="right")
     ttk.Button(bar4, text=_("📥  Import from file"), command=lambda: import_lists(),
@@ -3564,9 +3564,16 @@ def run_gui(start_hidden=False, clip_mod=None):
 
     def list_editor(parent, key, title, hint, validator=None, extra_menu=None):
         """Numbered list. Add: type + Enter / '+ Add'. Edit: double-click (in place). Remove: right-click."""
-        box = ttk.Frame(parent, style="Panel.TFrame", padding=10)
-        ttk.Label(box, text=title, style="PanelTitle.TLabel").pack(anchor="w")
-        tk.Label(box, text=hint, bg=PANEL, fg=MUTED, font=ui_font, anchor="w").pack(fill="x", pady=(0, 6))
+        box = ttk.Frame(parent, style="Panel.TFrame", padding=(12, 10, 12, 8))
+        head = ttk.Frame(box, style="Panel.TFrame")
+        head.pack(fill="x")
+        ttk.Label(head, text=title, style="PanelTitle.TLabel").pack(side="left")
+        count = tk.Label(head, text="", bg=PANEL, fg=ACCENT, font=(ui_font[0], 9, "bold"))
+        count.pack(side="right")
+        hint_lbl = tk.Label(box, text=hint, bg=PANEL, fg=MUTED, font=(ui_font[0], 9), anchor="nw", justify="left",
+                            height=2)                    # same height in every box, so the rows line up
+        hint_lbl.pack(fill="x", pady=(2, 8))
+        hint_lbl.bind("<Configure>", lambda e: hint_lbl.configure(wraplength=max(80, e.width - 4)))
 
         row = ttk.Frame(box, style="Panel.TFrame")
         row.pack(fill="x")
@@ -3577,19 +3584,14 @@ def run_gui(start_hidden=False, clip_mod=None):
 
         lf = tk.Frame(box, bg=FIELD)
         lf.pack(fill="both", expand=True, pady=(6, 4))
-        tv = ttk.Treeview(lf, columns=("n", "v"), show="headings", height=4, style="List.Treeview",
-                          selectmode="extended")
-        tv.heading("n", text="#", anchor="center")
-        tv.heading("v", text=_("Value"), anchor="w")
-        tv.column("n", width=42, minwidth=42, stretch=False, anchor="center")
-        tv.column("v", width=220, anchor="w")
+        tv = ttk.Treeview(lf, columns=("v",), show="", height=4, style="List.Treeview", selectmode="extended")
+        tv.column("v", width=160, anchor="w")
         sb = ttk.Scrollbar(lf, orient="vertical", command=tv.yview)
         tv.configure(yscrollcommand=sb.set)
         sb.pack(side="right", fill="y")
         tv.pack(side="left", fill="both", expand=True)
         tv.tag_configure("odd", background="#1A1B1F")
         footer = tk.Label(box, text="", bg=PANEL, fg=MUTED, font=(ui_font[0], 9), anchor="w")
-        footer.pack(fill="x")
 
         def items():
             return masker.cfg[key]
@@ -3602,18 +3604,18 @@ def run_gui(start_hidden=False, clip_mod=None):
             for i, v in enumerate(items()):
                 if flt and flt not in _ar_norm(v):
                     continue
-                iid = tv.insert("", "end", iid=f"i{i}", values=(i + 1, v), tags=("odd",) if shown % 2 else ())
+                iid = tv.insert("", "end", iid=f"i{i}", values=(v,), tags=("odd",) if shown % 2 else ())
                 shown += 1
                 if select is not None and i == select:
                     tv.selection_set(iid)
                     tv.see(iid)
-            if flt:
-                msg = (_("{shown} of {total} match   •   press Enter to add it").format(shown=shown, total=len(items()))
-                       if shown else _("no match   •   press Enter to add it"))
+            count.configure(text=str(len(items())) if items() else "")
+            if flt:                                       # only while searching: what matched, and that Enter adds it
+                footer.configure(text=(_("{shown} of {total} match   •   press Enter to add it").format(shown=shown, total=len(items()))
+                                       if shown else _("no match   •   press Enter to add it")))
+                footer.pack(fill="x")
             else:
-                msg = _("{n} item(s)   •   type to search   •   double-click to edit   •   "
-                        "drag / Shift / Ctrl to select many   •   Del to remove").format(n=len(items()))
-            footer.configure(text=msg)
+                footer.pack_forget()
 
         def valid(v, skip=None):
             if not v:
@@ -3742,7 +3744,7 @@ def run_gui(start_hidden=False, clip_mod=None):
                 return "break"
             return None
 
-        ttk.Button(row, text=_("+ Add"), command=add, style="AccentSmall.TButton").pack(
+        ttk.Button(row, text="+", width=3, command=add, style="AccentSmall.TButton").pack(
             side="right", padx=(6, 0), before=ent)
         ent.bind("<Return>", add)
         ent.bind("<Escape>", lambda _e: var.set(""))
@@ -3823,23 +3825,23 @@ def run_gui(start_hidden=False, clip_mod=None):
         return [(_("📄  Import file into this list…"), lambda k=key: import_lists(k))]
 
     specs = (
+        ("identity_terms", _("Organization identity"), _("Names, branches, cities that point to your organization"),
+         None, _import_item("identity_terms")),
         ("domain_keywords", _("Domain keywords"), _("Any domain / host containing it is hidden fully"), None,
          _import_item("domain_keywords")),
         ("internal_domains", _("Other internal domains"), _(".local / .corp / .lan are automatic"), None,
          _import_item("internal_domains")),
-        ("internal_cidrs", _("Org public IP ranges (CIDR)"), _("e.g. 203.0.113.0/24  •  private ranges are automatic"),
+        ("internal_cidrs", _("Public IP ranges"), _("Your own ranges, e.g. 203.0.113.0/24"),
          _valid_cidr, _import_item("internal_cidrs")),
-        ("person_names", _("Person names"), _("Full name - Arabic or English"), None, _import_item("person_names")),
-        ("keywords", _("Other keywords"), _("Systems, projects, secret words, NetBIOS name"), None,
-         _import_item("keywords")),
-        ("identity_terms", _("Organization identity"), _("Names, branches, cities that point to your organization"),
-         None, _import_item("identity_terms")),
         ("host_names", _("Host / device names"), _("Servers or devices the rules miss"), None,
          _import_item("host_names")),
+        ("person_names", _("Person names"), _("Full name - Arabic or English"), None, _import_item("person_names")),
         ("user_names", _("Usernames / accounts"), _("Hidden anywhere they appear"), None,
          _import_item("user_names")),
-        ("id_values", _("ID / account / phone numbers"), _("Numbers that must always be hidden"), None,
+        ("id_values", _("IDs and phone numbers"), _("ID, account or phone numbers that are always hidden"), None,
          _import_item("id_values")),
+        ("keywords", _("Other keywords"), _("Systems, projects, secret words, NetBIOS name"), None,
+         _import_item("keywords")),
         ("never_hide", _("Never hide"), _("Values that must stay visible (from 'Do not hide → Always')"), None,
          _import_item("never_hide")),
     )
@@ -3866,7 +3868,7 @@ def run_gui(start_hidden=False, clip_mod=None):
             ("mask_emails", _("Mask internal emails")), ("mask_usernames", _("Mask usernames in logs")),
             ("detect_names", _("Auto-detect person names")), ("match_name_parts", _("Hide first / last name alone")),
             ("redact_secrets", _("Delete passwords / keys / tokens")),
-            ("mask_pii", _("Mask IDs / IBAN / phone / card")), ("ai_check", _("🤖 Local AI double-check")),
+            ("mask_pii", _("Mask IDs / IBAN / phone / card")),
             ("remember_mapping", _("Remember mapping (shared, sealed)")))):
         v = tk.BooleanVar(value=masker.cfg[key])
         flags[key] = v
@@ -3883,23 +3885,9 @@ def run_gui(start_hidden=False, clip_mod=None):
                     style="Panel.TRadiobutton").grid(row=0, column=1, sticky="w", padx=4)
     ttk.Radiobutton(row2, text=_("Every IP separate (A.A.A.A, A.A.B.A)"), variable=ipmode_var, value="single",
                     style="Panel.TRadiobutton").grid(row=0, column=2, sticky="w", padx=4)
-    ttk.Label(row2, text=_("AI hides:"), style="PanelTitle.TLabel").grid(row=1, column=0, sticky="w", padx=(8, 4), pady=(4, 0))
-    aiscope_var = tk.StringVar(value=masker.cfg.get("ai_scope", "related"))
-    ttk.Radiobutton(row2, text=_("People + orgs/places related to my organization"), variable=aiscope_var,
-                    value="related", style="Panel.TRadiobutton").grid(row=1, column=1, sticky="w", padx=4, pady=(4, 0))
-    ttk.Radiobutton(row2, text=_("People + ALL organizations and places"), variable=aiscope_var, value="all",
-                    style="Panel.TRadiobutton").grid(row=1, column=2, sticky="w", padx=4, pady=(4, 0))
-    ttk.Label(row2, text=_("OCR languages:"), style="PanelTitle.TLabel").grid(row=0, column=3, sticky="e", padx=(16, 4))
-    lang_var = tk.StringVar(value=masker.cfg["ocr_lang"])
-    e1 = ttk.Entry(row2, textvariable=lang_var, width=10)
-    e1.grid(row=0, column=4, sticky="w")
-    ttk.Label(row2, text=_("Tesseract path:"), style="PanelTitle.TLabel").grid(row=1, column=3, sticky="e", padx=(16, 4), pady=(4, 0))
-    tess_var = tk.StringVar(value=masker.cfg["tesseract_cmd"])
-    e2 = ttk.Entry(row2, textvariable=tess_var, width=36)
-    e2.grid(row=1, column=4, sticky="ew", pady=(4, 0))
-    row2.columnconfigure(4, weight=1)
-    for e in (e1, e2):
-        wire_editing(e)
+    row2.columnconfigure(3, weight=1)
+    # OCR language and the Tesseract path stay in kitman_config.json (ocr_lang / tesseract_cmd);
+    # the installer ships Tesseract next to the app so nobody needs to touch them here.
 
     def save_settings():
         for k, v in flags.items():
@@ -3909,16 +3897,13 @@ def run_gui(start_hidden=False, clip_mod=None):
         else:
             shared.forget()                           # switched off: remove the stored copy
         masker.cfg["ip_mode"] = ipmode_var.get()
-        masker.cfg["ai_scope"] = aiscope_var.get()
-        masker.cfg["ocr_lang"] = lang_var.get().strip() or "eng"
-        masker.cfg["tesseract_cmd"] = tess_var.get().strip()
         persist(_("✔ Settings saved. (Lists are saved automatically • existing mapping kept)"))
         if masker.config_errors:
             messagebox.showwarning(_("Settings"), "\n".join(masker.config_errors))
         ai_kick()
 
     ttk.Button(row2, text=_("💾  Save options"), command=save_settings, style="Accent.TButton").grid(
-        row=0, column=5, rowspan=2, sticky="e", padx=(16, 0))
+        row=0, column=4, sticky="e", padx=(16, 0))
 
     # ---- security: network lockdown ----------------------------------------
     import time

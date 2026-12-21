@@ -232,11 +232,17 @@ AR = {
     "Lists are saved automatically.  Import a txt / csv file to add many values at once "
     "(IPs, domains, names and words are sorted automatically).":
         "القوائم تنحفظ تلقائيًا.  استورد ملف txt / csv عشان تضيف قيم كثيرة مرة وحدة (عناوين IP والنطاقات والأسماء والكلمات تنفرز تلقائيًا)",
+    "Type a value and press Enter to add it  •  double-click to edit  •  Del to remove  •  saved automatically":
+        "اكتب القيمة واضغط Enter لإضافتها  •  دبل كليك للتعديل  •  Del للحذف  •  تنحفظ تلقائيًا",
     "📤  Export lists": "📤  تصدير القوائم",
     "📥  Import from file": "📥  استيراد من ملف",
     "Domain keywords": "كلمات النطاق",
     "Any domain / host containing it is hidden fully": "أي نطاق أو جهاز فيه هالكلمة ينخفي كامل",
     "Other internal domains": "نطاقات داخلية ثانية",
+    "Public IP ranges": "نطاقات IP العامة",
+    "Your own ranges, e.g. 203.0.113.0/24": "نطاقاتك، مثل 203.0.113.0/24",
+    "IDs and phone numbers": "الهويات والجوالات",
+    "ID, account or phone numbers that are always hidden": "أرقام هوية أو حساب أو جوال تنخفي دائمًا",
     "Internal domains": "النطاقات الداخلية",
     ".local / .corp / .lan are automatic": ".local / .corp / .lan تنخفي تلقائيًا",
     "Org public IP ranges (CIDR)": "نطاقات IP العامة لجهتك - CIDR",
