@@ -40,6 +40,10 @@ And the reply with its real values back:
 
 <p align="center"><img src="docs/images/unmask.png" width="860" alt="Unmask tab"></p>
 
+The mapping table shows every placeholder and the real value behind it:
+
+<p align="center"><img src="docs/images/mapping.png" width="860" alt="Mapping table"></p>
+
 ## Hide your own words
 
 Select any word, right-click it and choose **Hide**. Pick **Always** to save it in
@@ -65,12 +69,35 @@ The same value always gets the same placeholder, so the text still makes sense.
 
 It also works on Word, Excel, PowerPoint, PDF and text files, and on screenshots (OCR).
 
+## Your data stays with you
+
+- Kitman blocks all network access inside itself the moment it starts, so it
+  can't send your text anywhere. `tests/test_offline.py` checks this.
+- Want a second lock? The Settings tab can add a Windows Firewall rule for
+  Kitman, and "Test the lock" checks that it works.
+- The placeholder table is saved in `%LOCALAPPDATA%\Kitman` and locked to your
+  Windows account (DPAPI), so another account or PC can't read it. You can keep
+  it in memory only, and "Clear session" wipes it.
+- Kitman replaces values, it doesn't encrypt them. Look over the safe text before
+  you share it, and if something was missed, right-click it or add it to your lists.
+
 ## Install
 
 Download `Kitman-Setup.msi` and run it. No admin rights needed.
 
 Windows may say "Windows protected your PC" the first time because the app isn't
 signed yet. Click **More info**, then **Run anyway**.
+
+## Troubleshooting
+
+- **The button doesn't show up after copying.** It only appears when there's
+  something to hide or restore. Check that the Kitman icon is next to the clock
+  (under the `^` arrow) and not paused, and that your organisation's names are in Settings.
+- **It seems stuck.** Start it again and the running copy is replaced.
+- **Something else.** Errors go to `kitman_shortcut.log` next to the app. For more
+  detail, put an empty file named `debug.flag` there and restart: it writes
+  `kitman_debug.log` (steps only, never the text you copied). Open an issue and
+  attach them.
 
 ## For developers
 
