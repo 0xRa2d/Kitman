@@ -119,6 +119,9 @@ python Kitman.py
 ```
 
 Python 3.10+. The packages in `requirements.txt` are optional (Office/PDF files, OCR).
+
+The source doesn't include Tesseract. For reading screenshots, install it with
+`winget install UB-Mannheim.TesseractOCR` and pick Arabic during setup. Kitman finds it on its own.
 Tests: `python -m unittest discover tests`
 
 | file | what's in it |
