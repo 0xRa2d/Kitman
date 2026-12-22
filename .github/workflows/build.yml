@@ -127,5 +127,5 @@ jobs:
           # nothing can be added once a release is public
           git archive --format=zip --prefix=Kitman/ -o Kitman-source.zip "${{ github.sha }}"
           gh release create "$TAG" Kitman-Setup.msi Kitman-source.zip --draft --target "${{ github.sha }}" \
-            --title "Kitman $TAG" --notes-file .github/release_notes.md
+            --title "Kitman $(echo "$TAG" | cut -d. -f1-3)" --notes-file .github/release_notes.md
           gh release edit "$TAG" --draft=false
