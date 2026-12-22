@@ -3,7 +3,7 @@ name: build
 on:
   push:
     branches: [main]
-    tags: ["v*", "[0-9]*"]
+    tags: ["v*", "[0-9]*", "kitman-*"]
   pull_request:
   workflow_dispatch:
     inputs:
@@ -53,7 +53,7 @@ jobs:
           python -c "import PyInstaller, pathlib, hashlib; p = pathlib.Path(PyInstaller.__file__).parent / 'bootloader' / 'Windows-64bit-intel' / 'runw.exe'; print(PyInstaller.__version__, p, hashlib.sha256(p.read_bytes()).hexdigest())"
 
       - name: File details for Kitman.exe
-        run: python .github/scripts/version_info.py "${{ env.TAG }}"
+        run: python .github/scripts/version_info.py ("$env:TAG" -replace '^(kitman-|v)', '')
 
       - name: Build Kitman (folder build, starts faster than a single exe)
         run: >
@@ -78,7 +78,7 @@ jobs:
           Copy-Item LICENSE, README.md dist\Kitman\
           dotnet tool install --global wix --version 5.0.2
           wix extension add -g WixToolset.UI.wixext/5.0.2 WixToolset.Util.wixext/5.0.2
-          $ver = "$env:TAG".TrimStart("v"); if ($ver -eq "dev") { $ver = "0.0.1" }
+          $ver = "$env:TAG" -replace '^(kitman-|v)', ''; if ($ver -eq "dev") { $ver = "0.0.1" }
           New-Item -ItemType Directory out -Force | Out-Null
           wix build installer\kitman.wxs -arch x64 `
             -ext WixToolset.UI.wixext -ext WixToolset.Util.wixext `
@@ -127,5 +127,5 @@ jobs:
           # nothing can be added once a release is public
           git archive --format=zip --prefix=Kitman/ -o Kitman-source.zip "${{ github.sha }}"
           gh release create "$TAG" Kitman-Setup.msi Kitman-source.zip --draft --target "${{ github.sha }}" \
-            --title "Kitman $(echo "$TAG" | cut -d. -f1-3)" --notes-file .github/release_notes.md
+            --title "Kitman ${TAG#kitman-}" --notes-file .github/release_notes.md
           gh release edit "$TAG" --draft=false
