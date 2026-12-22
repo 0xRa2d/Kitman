@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/kitman.png" width="128" alt="Kitman"></p>
+<p align="center"><img src="assets/kitman.png" width="200" alt="Kitman"></p>
 
 <h1 align="center">Kitman · كِتمان</h1>
 
