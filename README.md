@@ -22,7 +22,7 @@ Everything stays on your PC. Kitman can't connect to the internet.
 
 ## $\color{#F47B20}{\textsf{How to use it}}$
 
-Copy any text. A small Kitman button appears next to the mouse.
+Copy any text with (CTRL + C) ... A small Kitman button appears next to the mouse.
 
 <p align="center"><img src="docs/images/clipboard-button.png" width="720" alt="The Kitman button next to the cursor"></p>
 
