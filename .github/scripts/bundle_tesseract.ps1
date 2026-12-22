@@ -21,6 +21,9 @@ foreach ($lang in "ara", "eng") {
     }
 }
 
+# Tesseract is Apache-2.0: ship its licence with it
+Invoke-WebRequest "https://raw.githubusercontent.com/tesseract-ocr/tesseract/main/LICENSE" -OutFile "$dst\LICENSE.txt"
+
 $langs = & "$dst\tesseract.exe" --list-langs 2>&1 | Out-String
 Write-Host $langs
 foreach ($lang in "ara", "eng") {

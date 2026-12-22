@@ -134,3 +134,6 @@ Tests: `python -m unittest discover tests`
 ## $\color{#F47B20}{\textsf{License}}$
 
 MIT. Made by Raed Alghamdi.
+
+The installer includes [Tesseract OCR](https://github.com/tesseract-ocr/tesseract)
+(Apache 2.0) for reading screenshots. Its licence is in the `Tesseract-OCR` folder of the install.
