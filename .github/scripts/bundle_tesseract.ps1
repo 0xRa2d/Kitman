@@ -11,7 +11,8 @@ Copy-Item $src $dst -Recurse
 
 # only tesseract.exe is needed; the training tools and the uninstaller just add size
 Get-ChildItem $dst -Filter *.exe | Where-Object Name -ne "tesseract.exe" | Remove-Item
-Remove-Item "$dst\doc", "$dst\tessdata\script" -Recurse -ErrorAction SilentlyContinue
+# keep doc\: it holds the licences of Tesseract and the libraries it comes with
+Remove-Item "$dst\tessdata\script" -Recurse -ErrorAction SilentlyContinue
 
 # Arabic isn't part of the default install
 $base = "https://github.com/tesseract-ocr/tessdata/raw/main"
