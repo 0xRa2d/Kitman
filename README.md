@@ -14,11 +14,9 @@
 
 ---
 
-Kitman replaces IPs, server names, usernames, names, IDs and secrets in your text
-with placeholders. You share the safe text with an AI, a vendor or anyone else,
-and when the reply comes back Kitman puts the real values back in.
+### Kitman replaces IPs, server names, usernames, names, IDs and secrets in your text with placeholders. You share the safe text with an AI, a vendor or anyone else, and when the reply comes back Kitman puts the real values back in.
 
-Everything stays on your PC. Kitman can't connect to the internet.
+### Everything stays on your PC. Kitman can't connect to the internet.
 
 ## $\color{#F47B20}{\textsf{How to use it}}$
 
