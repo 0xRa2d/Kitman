@@ -1,4 +1,4 @@
-<p align="center"><img src="assets/kitman.png" width="80" alt="Kitman"></p>
+<p align="center"><img src="assets/kitman.png" width="128" alt="Kitman"></p>
 
 <h1 align="center">Kitman · كِتمان</h1>
 
@@ -121,7 +121,9 @@ python Kitman.py
 Python 3.10+. The packages in `requirements.txt` are optional (Office/PDF files, OCR).
 
 The source doesn't include Tesseract. For reading screenshots, install it with
-`winget install UB-Mannheim.TesseractOCR` and pick Arabic during setup. Kitman finds it on its own.
+`winget install UB-Mannheim.TesseractOCR` and pick Arabic during setup. Kitman finds it on its own
+in `C:\Program Files\Tesseract-OCR`. Installed somewhere else? Put the full path to `tesseract.exe`
+in `tesseract_cmd` in `kitman_config.json`.
 Tests: `python -m unittest discover tests`
 
 | file | what's in it |
